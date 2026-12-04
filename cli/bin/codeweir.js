@@ -27,7 +27,7 @@ init     Writes the Codeweir MCP server into your editor's config:
          to put in your shell profile.
 doctor   Checks the connection with CODEWEIR_MCP_URL and CODEWEIR_MCP_TOKEN.
 
-Docs: https://docs.codeweir.com/v2/guides/mcp-setup
+Docs: https://docs.codeweir.com/guides/mcp-setup
 `;
 
 function parse(argv) {

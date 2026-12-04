@@ -1,0 +1,68 @@
+<idea-plugin>
+    <id>com.codeweir.ide</id>
+    <name>Codeweir</name>
+    <vendor url="https://codeweir.com">Codeweir</vendor>
+
+    <description><![CDATA[
+    <p>Codeweir's tasks in the IDE. The plugin is not a chat agent: it shows what to build and hands the writing
+    to the assistant you already use.</p>
+    <ul>
+      <li>The <b>Codeweir</b> tool window lists your tasks, with each task's request, stories, acceptance criteria,
+      gates, draft and review gate.</li>
+      <li><b>Implement with Claude Code</b> opens a terminal running <code>claude "/codeweir:implement &lt;id&gt;"</code>.</li>
+      <li><b>Copy prompt</b> gives Junie, AI Assistant or Copilot a prompt that names the Codeweir MCP tools.</li>
+      <li><b>Let Codeweir write it</b> asks Codeweir's ai-coder to write the draft on the server.</li>
+      <li><b>Attach current branch</b> links your pushed branch to the task as a Draft MR. The gates decide in the
+      console.</li>
+    </ul>
+    <p>It talks only to your organisation's Codeweir MCP server, with your own token (Settings › Tools › Codeweir).</p>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>Git4Idea</depends>
+    <depends>org.jetbrains.plugins.terminal</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationConfigurable parentId="tools" id="com.codeweir.ide.settings" displayName="Codeweir"
+                                 instance="com.codeweir.ide.settings.CodeweirConfigurable"/>
+        <toolWindow id="Codeweir" anchor="right" icon="com.codeweir.ide.ui.CodeweirIcons.ToolWindow"
+                    factoryClass="com.codeweir.ide.ui.CodeweirToolWindowFactory"/>
+        <statusBarWidgetFactory id="Codeweir.Task"
+                                implementation="com.codeweir.ide.status.CodeweirStatusWidgetFactory"/>
+        <notificationGroup id="Codeweir" displayType="BALLOON"/>
+    </extensions>
+
+    <actions>
+        <action id="Codeweir.Refresh" class="com.codeweir.ide.actions.RefreshAction"
+                text="Refresh" description="Reload the task list and the selected task" icon="AllIcons.Actions.Refresh"/>
+        <action id="Codeweir.NewTask" class="com.codeweir.ide.actions.NewTaskAction"
+                text="New Codeweir Task…" description="Create a task; it goes through intake and G1 before any code"
+                icon="AllIcons.General.Add"/>
+        <group id="Codeweir.Toolbar">
+            <reference ref="Codeweir.Refresh"/>
+            <reference ref="Codeweir.NewTask"/>
+        </group>
+
+        <group id="Codeweir.TaskActions">
+            <action id="Codeweir.Implement" class="com.codeweir.ide.actions.ImplementWithClaudeAction"
+                    text="Implement with Claude Code"
+                    description="Open a terminal in the project root running claude &quot;/codeweir:implement &lt;id&gt;&quot;"
+                    icon="AllIcons.Actions.Execute"/>
+            <action id="Codeweir.CopyPrompt" class="com.codeweir.ide.actions.CopyPromptAction"
+                    text="Copy Prompt for Junie / AI Assistant"
+                    description="Copy a prompt that names the Codeweir tools: get_task, get_conventions, then attach_draft"
+                    icon="AllIcons.Actions.Copy"/>
+            <action id="Codeweir.Delegate" class="com.codeweir.ide.actions.DelegateAction"
+                    text="Let Codeweir Write It"
+                    description="Ask Codeweir's ai-coder to write the draft on the server (delegate_task)"
+                    icon="AllIcons.Actions.Lightning"/>
+            <action id="Codeweir.Attach" class="com.codeweir.ide.actions.AttachBranchAction"
+                    text="Attach Current Branch"
+                    description="Open or link a Draft MR from the current, pushed branch (attach_draft)"
+                    icon="AllIcons.Vcs.Push"/>
+            <action id="Codeweir.OpenInConsole" class="com.codeweir.ide.actions.OpenInConsoleAction"
+                    text="Open in Console" description="Open the task in the Codeweir console"
+                    icon="AllIcons.General.Web"/>
+        </group>
+    </actions>
+</idea-plugin>

@@ -51,7 +51,7 @@ the answer is not MCP.
 
 - The Codeweir plugins for Claude Code, Codex, Cursor and IntelliJ:
   <https://github.com/Codeweir/codeweir-ide>
-- Setup guide: <https://docs.codeweir.com/v2/guides/mcp-setup>
+- Setup guide: <https://docs.codeweir.com/guides/mcp-setup>
 - Contact: hello@codeweir.com
 
 Requires Node 18 or later. No dependencies.

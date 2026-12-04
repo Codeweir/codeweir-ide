@@ -1,16 +1,16 @@
 {
   "name": "codeweir.com",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Another name of the codeweir package: npx codeweir.com init connects your editor's AI assistant (Claude Code, Cursor, Codex) to your Codeweir workspace.",
   "keywords": ["codeweir", "mcp", "claude-code", "cursor", "codex"],
   "homepage": "https://codeweir.com",
   "bugs": { "url": "https://github.com/Codeweir/codeweir-ide/issues", "email": "hello@codeweir.com" },
   "repository": { "type": "git", "url": "git+https://github.com/Codeweir/codeweir-ide.git", "directory": "cli/aliases/codeweir.com" },
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "author": "Codeweir, Inc. <hello@codeweir.com>",
   "type": "commonjs",
   "bin": { "codeweir.com": "bin.js" },
-  "files": ["bin.js", "README.md"],
-  "dependencies": { "codeweir": "^0.1.0" },
+  "files": ["bin.js", "README.md", "LICENSE"],
+  "dependencies": { "codeweir": "^0.1.1" },
   "engines": { "node": ">=18" }
 }

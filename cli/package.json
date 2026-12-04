@@ -21,7 +21,7 @@
     "url": "git+https://github.com/Codeweir/codeweir-ide.git",
     "directory": "cli"
   },
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "author": "Codeweir, Inc. <hello@codeweir.com>",
   "type": "commonjs",
   "bin": {
@@ -30,7 +30,8 @@
   "files": [
     "bin/",
     "lib/",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=18"

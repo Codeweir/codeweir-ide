@@ -68,11 +68,15 @@ A task panel: the task list, a task's stories, regulations and gates, and
 buttons to implement it with Claude Code, copy a prompt for Junie or AI
 Assistant, let Codeweir write it, or attach your branch.
 
-- **Install:** from JetBrains Marketplace (coming soon). Until then, your
-  Codeweir admin can give you the plugin zip: **Settings › Plugins › ⚙ ›
-  Install Plugin from Disk…**
+- **Install:** from [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/36604-codeweir):
+  search for "Codeweir" in **Settings › Plugins › Marketplace**.
 - **Connect:** **Settings › Tools › Codeweir**, with your server's address and
   the token from your admin (Users page; tick "Create tasks and attach
   drafts" for `tasks.write`).
 
 Details: [intellij/README.md](intellij/README.md).
+
+## License
+
+Apache-2.0, see [LICENSE](LICENSE). The license covers this repository's
+code; it grants no right to the name or the marks of Codeweir, Inc.

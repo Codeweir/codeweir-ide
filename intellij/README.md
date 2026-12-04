@@ -17,8 +17,8 @@ pushed branch to the task as a Draft MR.
 
 ## Install
 
-- **From JetBrains Marketplace:** coming soon. Once it is listed, search for
-  "Codeweir" in **Settings › Plugins › Marketplace**.
+- **From JetBrains Marketplace:** search for "Codeweir" in **Settings › Plugins ›
+  Marketplace**, or open <https://plugins.jetbrains.com/plugin/36604-codeweir>.
 - **From disk, until then:** your Codeweir admin gives you the plugin zip
   (`codeweir-intellij-<version>.zip`). In the IDE, open **Settings › Plugins ›
   ⚙ › Install Plugin from Disk…** and choose the zip. Restart the IDE if it
@@ -97,9 +97,7 @@ The rule for reading a task id from a branch name is the console's, plus this
 plugin's own branch names:
 - `#482`, `nx-482`, `feature-482` or `task-482`, not glued to a letter or
   digit before it;
-- `codeweir/482-…`, the branch the plugin proposes. Branches pushed before
-  the plugin took the name Codeweir, with the older prefix, still name their
-  task.
+- `codeweir/482-…`, the branch the plugin proposes.
 
 ## Errors
 
@@ -109,8 +107,7 @@ review is decided.". All network calls run off the UI thread.
 
 ## Development
 
-This part is for Codeweir's own developers: the plugin's source is not in the
-public repository.
+The plugin's source is in this folder (Apache-2.0, see [LICENSE](../LICENSE)). To build and test it:
 
 ```sh
 ./gradlew buildPlugin    # build/distributions/codeweir-intellij-<version>.zip
