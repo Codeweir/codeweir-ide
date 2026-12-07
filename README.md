@@ -76,6 +76,20 @@ Assistant, let Codeweir write it, or attach your branch.
 
 Details: [intellij/README.md](intellij/README.md).
 
+## VS Code, and Cursor or Windsurf
+
+The same task panel for VS Code 1.90 and newer, and the editors built on it.
+In VS Code 1.101 and newer it also hands the Codeweir MCP server to VS Code's
+chat, so Copilot can implement a task.
+
+- **Install:** search for "Codeweir" in the Extensions view, or install the
+  `codeweir-<version>.vsix` your admin gives you (**Install from VSIX…**).
+- **Connect:** run **Codeweir: Set Token…** with your server's address and
+  the token from your admin. With nothing set, `CODEWEIR_MCP_URL` and
+  `CODEWEIR_MCP_TOKEN` from the environment are used.
+
+Details: [vscode/README.md](vscode/README.md).
+
 ## License
 
 Apache-2.0, see [LICENSE](LICENSE). The license covers this repository's

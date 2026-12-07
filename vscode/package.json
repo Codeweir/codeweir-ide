@@ -1,0 +1,306 @@
+{
+  "name": "codeweir",
+  "displayName": "Codeweir",
+  "description": "Codeweir's tasks in VS Code: stories, acceptance criteria, regulations and gates, with Claude Code, Copilot or Codeweir's ai-coder to write the code.",
+  "version": "0.1.0",
+  "publisher": "codeweir",
+  "license": "Apache-2.0",
+  "author": "Codeweir, Inc. <hello@codeweir.com>",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1c1b19",
+    "theme": "dark"
+  },
+  "homepage": "https://codeweir.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Codeweir/codeweir-ide",
+    "directory": "vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/Codeweir/codeweir-ide/issues",
+    "email": "hello@codeweir.com"
+  },
+  "keywords": [
+    "codeweir",
+    "mcp",
+    "tasks",
+    "claude code",
+    "copilot",
+    "compliance"
+  ],
+  "categories": [
+    "AI",
+    "Chat",
+    "Other"
+  ],
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "Implement with Claude Code and Attach Current Branch need a folder on disk."
+    }
+  },
+  "contributes": {
+    "configuration": {
+      "title": "Codeweir",
+      "properties": {
+        "codeweir.address": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "markdownDescription": "Your Codeweir console's address, for example `acme.cloud.codeweir.com`, or the MCP URL your admin gave you, for example `https://mcp.example.com/mcp`. The token is not kept here: run **Codeweir: Set Token…**. When this and the token are both empty, `CODEWEIR_MCP_URL` and `CODEWEIR_MCP_TOKEN` from the environment are used."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "codeweir.refresh",
+        "title": "Refresh",
+        "category": "Codeweir",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "codeweir.newTask",
+        "title": "New Task…",
+        "category": "Codeweir",
+        "icon": "$(add)"
+      },
+      {
+        "command": "codeweir.filterProject",
+        "title": "Project Filter…",
+        "category": "Codeweir",
+        "icon": "$(repo)"
+      },
+      {
+        "command": "codeweir.filterState",
+        "title": "State Filter…",
+        "category": "Codeweir",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "codeweir.showTask",
+        "title": "Show Task…",
+        "category": "Codeweir"
+      },
+      {
+        "command": "codeweir.implementWithClaude",
+        "title": "Implement with Claude Code",
+        "category": "Codeweir",
+        "icon": "$(play)"
+      },
+      {
+        "command": "codeweir.implementWithCopilot",
+        "title": "Implement with Copilot",
+        "category": "Codeweir",
+        "icon": "$(copilot)"
+      },
+      {
+        "command": "codeweir.copyPrompt",
+        "title": "Copy Prompt",
+        "category": "Codeweir",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "codeweir.delegate",
+        "title": "Let Codeweir Write It",
+        "category": "Codeweir",
+        "icon": "$(zap)"
+      },
+      {
+        "command": "codeweir.attachBranch",
+        "title": "Attach Current Branch",
+        "category": "Codeweir",
+        "icon": "$(git-pull-request-draft)"
+      },
+      {
+        "command": "codeweir.openInConsole",
+        "title": "Open in Console",
+        "category": "Codeweir",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "codeweir.testConnection",
+        "title": "Test Connection",
+        "category": "Codeweir"
+      },
+      {
+        "command": "codeweir.setToken",
+        "title": "Set Token…",
+        "category": "Codeweir"
+      },
+      {
+        "command": "codeweir.signOut",
+        "title": "Sign Out",
+        "category": "Codeweir"
+      },
+      {
+        "command": "codeweir.openSettings",
+        "title": "Open Settings",
+        "category": "Codeweir"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codeweir",
+          "title": "Codeweir",
+          "icon": "media/codeweir.svg"
+        }
+      ]
+    },
+    "views": {
+      "codeweir": [
+        {
+          "id": "codeweir.tasks",
+          "name": "Tasks"
+        },
+        {
+          "type": "webview",
+          "id": "codeweir.task",
+          "name": "Task"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "codeweir.tasks",
+        "contents": "Codeweir is not set up yet. Put your console's address in the settings, then store the token an admin issued you on the console's Users page.\n[Open Settings](command:codeweir.openSettings)\n[Set Token…](command:codeweir.setToken)",
+        "when": "!codeweir.configured"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "codeweir.refresh",
+          "when": "view == codeweir.tasks",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codeweir.newTask",
+          "when": "view == codeweir.tasks",
+          "group": "navigation@2"
+        },
+        {
+          "command": "codeweir.filterProject",
+          "when": "view == codeweir.tasks",
+          "group": "navigation@3"
+        },
+        {
+          "command": "codeweir.filterState",
+          "when": "view == codeweir.tasks",
+          "group": "navigation@4"
+        },
+        {
+          "command": "codeweir.testConnection",
+          "when": "view == codeweir.tasks",
+          "group": "settings@1"
+        },
+        {
+          "command": "codeweir.setToken",
+          "when": "view == codeweir.tasks",
+          "group": "settings@2"
+        },
+        {
+          "command": "codeweir.signOut",
+          "when": "view == codeweir.tasks",
+          "group": "settings@3"
+        },
+        {
+          "command": "codeweir.openSettings",
+          "when": "view == codeweir.tasks",
+          "group": "settings@4"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "codeweir.implementWithClaude",
+          "when": "view == codeweir.tasks && viewItem == task",
+          "group": "1_task@1"
+        },
+        {
+          "command": "codeweir.implementWithCopilot",
+          "when": "view == codeweir.tasks && viewItem == task && codeweir.chatAvailable",
+          "group": "1_task@2"
+        },
+        {
+          "command": "codeweir.copyPrompt",
+          "when": "view == codeweir.tasks && viewItem == task",
+          "group": "1_task@3"
+        },
+        {
+          "command": "codeweir.delegate",
+          "when": "view == codeweir.tasks && viewItem == task",
+          "group": "1_task@4"
+        },
+        {
+          "command": "codeweir.attachBranch",
+          "when": "view == codeweir.tasks && viewItem == task",
+          "group": "1_task@5"
+        },
+        {
+          "command": "codeweir.openInConsole",
+          "when": "view == codeweir.tasks && viewItem == task",
+          "group": "2_open@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "codeweir.implementWithClaude",
+          "when": "codeweir.taskShown"
+        },
+        {
+          "command": "codeweir.implementWithCopilot",
+          "when": "codeweir.taskShown && codeweir.chatAvailable"
+        },
+        {
+          "command": "codeweir.copyPrompt",
+          "when": "codeweir.taskShown"
+        },
+        {
+          "command": "codeweir.delegate",
+          "when": "codeweir.taskShown"
+        },
+        {
+          "command": "codeweir.attachBranch",
+          "when": "codeweir.taskShown"
+        },
+        {
+          "command": "codeweir.openInConsole",
+          "when": "codeweir.taskShown"
+        }
+      ]
+    },
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "codeweir",
+        "label": "Codeweir"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "compile": "tsc -p .",
+    "test": "tsc -p . && node --test \"out/test/unit/*.test.js\"",
+    "test:host": "node scripts/build.mjs && tsc -p . && node out/test/host/runTest.js",
+    "package": "vsce package --no-dependencies",
+    "vscode:prepublish": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/vscode": "1.90.0",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}

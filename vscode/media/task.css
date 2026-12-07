@@ -1,0 +1,172 @@
+/* The Task view. Colours come from the editor's theme (--vscode-*), so the
+   view follows light, dark and high-contrast themes. No inline styles: the
+   view's CSP allows only this file. */
+
+body {
+  padding: 4px 12px 16px;
+  color: var(--vscode-foreground);
+  background: transparent;
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  line-height: 1.45;
+}
+
+h3 {
+  margin: 8px 0 4px;
+  font-size: 1.15em;
+  font-weight: 600;
+}
+
+h4 {
+  margin: 16px 0 4px;
+  font-size: 0.85em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vscode-descriptionForeground);
+}
+
+p {
+  margin: 4px 0;
+}
+
+ul {
+  margin: 2px 0 6px;
+  padding-left: 20px;
+}
+
+a {
+  color: var(--vscode-textLink-foreground);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--vscode-textLink-activeForeground);
+  text-decoration: underline;
+}
+
+code,
+pre {
+  font-family: var(--vscode-editor-font-family);
+  font-size: 0.95em;
+  color: var(--vscode-textPreformat-foreground);
+}
+
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 6px 8px;
+  background: var(--vscode-textCodeBlock-background);
+}
+
+.muted,
+.message {
+  color: var(--vscode-descriptionForeground);
+}
+
+.message {
+  padding-top: 8px;
+}
+
+.facts {
+  margin-bottom: 8px;
+}
+
+.risk-high {
+  color: var(--vscode-charts-red);
+}
+
+.risk-medium {
+  color: var(--vscode-charts-orange);
+}
+
+.risk-low {
+  color: var(--vscode-charts-green);
+}
+
+.risk-other {
+  color: var(--vscode-descriptionForeground);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  padding: 4px 10px;
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+button.primary {
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--vscode-button-hoverBackground);
+}
+
+button.secondary {
+  color: var(--vscode-button-secondaryForeground);
+  background: var(--vscode-button-secondaryBackground);
+}
+
+button.secondary:hover:not(:disabled) {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.card {
+  margin: 8px 0;
+  padding: 6px 8px;
+  border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border));
+  border-radius: 3px;
+}
+
+.unavailable {
+  color: var(--vscode-descriptionForeground);
+}
+
+.story {
+  margin-top: 8px;
+}
+
+.chip,
+.badge {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 9px;
+  font-size: 0.9em;
+  color: var(--vscode-badge-foreground);
+  background: var(--vscode-badge-background);
+}
+
+.badge-must {
+  color: var(--vscode-errorForeground);
+  background: var(--vscode-inputValidation-errorBackground);
+}
+
+table.gates {
+  border-collapse: collapse;
+}
+
+table.gates td {
+  padding: 2px 10px 2px 0;
+  vertical-align: top;
+}
