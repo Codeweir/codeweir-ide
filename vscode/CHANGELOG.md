@@ -1,11 +1,16 @@
 # Changelog
 
+## 0.1.2
+
+The same extension as 0.1.1. On Open VSX, 0.1.1 was removed by mistake, and
+a version number there can never be used again, so this release carries the
+next one. The first release on Open VSX.
+
 ## 0.1.1
 
 - The `publisher` field is now `Codeweir`, spelt as the VS Code Marketplace
   and Open VSX hold it. The extension id stays `codeweir.codeweir`: VS Code
   compares ids without case, so nothing changes for an installed copy.
-- The first release on Open VSX, for Cursor, Windsurf and VSCodium.
 - Published from GitHub Actions with trusted publishing: no token is stored
   anywhere.
 
