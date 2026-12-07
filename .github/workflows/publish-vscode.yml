@@ -1,0 +1,48 @@
+# Publishes the VS Code extension (vscode/) to the Visual Studio Marketplace and
+# to Open VSX when a tag vscode-v<version> is pushed. No secret is stored: both
+# registries trust this workflow through GitHub's OIDC token (the Marketplace
+# policy "codeweir-ide release" and the Open VSX trusted publisher name this
+# file and the environment `marketplace`). The environment waits for a
+# reviewer's approval and accepts only vscode-v* tags.
+name: Publish the VS Code extension
+
+on:
+  push:
+    tags: ['vscode-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: marketplace
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: vscode
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vscode/package-lock.json
+      - run: npm ci
+      - name: The tag names the version in package.json
+        run: |
+          want="vscode-v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$want" ]; then
+            echo "The tag is $GITHUB_REF_NAME, but package.json says $want." >&2
+            exit 1
+          fi
+      - run: npm test
+      - run: npx vsce package --no-dependencies --out codeweir.vsix
+      - name: Visual Studio Marketplace
+        run: npx vsce publish --oidc --skip-duplicate --packagePath codeweir.vsix
+      - name: Open VSX
+        run: npx ovsx publish --trusted-publishing --skip-duplicate --packagePath codeweir.vsix
