@@ -1,6 +1,6 @@
 {
   "name": "codeweir",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Connect your editor's AI assistant (Claude Code, Cursor, Codex) to your Codeweir workspace: npx codeweir init.",
   "keywords": [
     "codeweir",

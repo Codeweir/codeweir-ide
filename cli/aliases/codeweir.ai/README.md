@@ -4,7 +4,7 @@ Another name of [`codeweir`](https://www.npmjs.com/package/codeweir): the same
 command, from the same code.
 
 ```sh
-npx codeweir.ai init --address yourcompany.cloud.codeweir.com
+npx codeweir.ai init --address yourcompany
 npx codeweir.ai doctor
 ```
 

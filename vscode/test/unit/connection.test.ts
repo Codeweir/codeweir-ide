@@ -1,5 +1,5 @@
-// Where the MCP URL and the token come from: the setting and secret storage,
-// or the environment when neither is set.
+// Where the MCP URL and the token come from: the setting and secret storage
+// (a sign-in or "Set Token…"), or the environment when neither is set.
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { resolveConnection } from '../../src/core/connection';
@@ -33,7 +33,7 @@ test('neither set: the environment, as npx codeweir init sets it', () => {
 test('one of the two set: the environment is not mixed in', () => {
   const noToken = refused(() => resolveConnection('acme.cloud.codeweir.com', undefined, env));
   assert.equal(noToken.code, NOT_CONFIGURED);
-  assert.match(noToken.message, /Codeweir has no token: run "Codeweir: Set Token…"/);
+  assert.equal(noToken.message, 'You are not signed in to Codeweir: run "Codeweir: Sign In".');
   const noAddress = refused(() => resolveConnection('', 'nxm_a', env));
   assert.equal(noAddress.code, NOT_CONFIGURED);
   assert.match(noAddress.message, /no address/);
@@ -42,10 +42,31 @@ test('one of the two set: the environment is not mixed in', () => {
 test('nothing anywhere, half an environment, and a bad address say what to set', () => {
   const nothing = refused(() => resolveConnection('', '', {}));
   assert.equal(nothing.code, NOT_CONFIGURED);
-  assert.match(nothing.message, /^Codeweir is not set up: put your Codeweir console's address in the codeweir.address setting/);
+  assert.equal(nothing.message, 'Codeweir is not set up: run "Codeweir: Sign In" and approve the sign-in in your browser.');
   assert.equal(refused(() => resolveConnection('', '', { CODEWEIR_MCP_URL: env.CODEWEIR_MCP_URL })).code, NOT_CONFIGURED);
   assert.equal(refused(() => resolveConnection('ftp://x', 'nxm_a', {})).code, 'bad_url');
   assert.equal(refused(() => resolveConnection('', '', { ...env, CODEWEIR_MCP_URL: 'ftp://x' })).code, 'bad_url');
+});
+
+test('a company name in the setting or the environment is an address too', () => {
+  assert.equal(resolveConnection('acme', 'nxm_a', {}).url, 'https://mcp-acme.cloud.codeweir.com/mcp');
+  assert.equal(resolveConnection('', '', { CODEWEIR_MCP_URL: 'acme', CODEWEIR_MCP_TOKEN: 'nxm_env' }).url, 'https://mcp-acme.cloud.codeweir.com/mcp');
+});
+
+test('a signed-in token is used only for the MCP server it was issued for', () => {
+  const url = 'https://mcp-acme.cloud.codeweir.com/mcp';
+  assert.deepEqual(resolveConnection('acme', 'nxm_s', env, url), { url, token: 'nxm_s', source: 'sign_in' });
+  assert.equal(resolveConnection('acme.cloud.codeweir.com', 'nxm_s', env, url).source, 'sign_in');
+  // The address now names another console: the token is not sent there.
+  const moved = refused(() => resolveConnection('other', 'nxm_s', env, url));
+  assert.equal(moved.code, NOT_CONFIGURED);
+  assert.equal(
+    moved.message,
+    'Your Codeweir sign-in is for mcp-acme.cloud.codeweir.com, but the address is now mcp-other.cloud.codeweir.com: run "Codeweir: Sign In" again.',
+  );
+  assert.ok(!moved.message.includes('nxm_s'));
+  // A token from "Set Token…" carries no such record.
+  assert.equal(resolveConnection('other', 'nxm_s', env).source, 'settings');
 });
 
 test('the token never appears in an error text', () => {

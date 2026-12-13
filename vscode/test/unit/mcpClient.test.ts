@@ -207,6 +207,23 @@ test('a refused token is a 401 that says how to fix it', async () => {
   assert.equal(hinted.message, 'The Codeweir MCP server refused the token (HTTP 401). Check CODEWEIR_MCP_TOKEN, or ask an admin for a new one.');
 });
 
+test('a 401 for a signed-in token is the error the extension hands over, once per refused call', async () => {
+  const f = await serve();
+  let calls = 0;
+  const client = new McpClient(f.url, 'nxm_revoked', {
+    onUnauthorized: () => {
+      calls++;
+      return new CodeweirError('Your Codeweir sign-in has ended. Sign in again to go on.', 'sign_in_ended');
+    },
+  });
+  const error = await failure(new CodeweirApi(client).getTask(1));
+  assert.equal(error.code, 'sign_in_ended');
+  assert.equal(calls, 1);
+  // A hook that returns nothing leaves the usual text.
+  const plain = await failure(new CodeweirApi(new McpClient(f.url, 'nxm_wrong', { onUnauthorized: () => undefined })).getTask(1));
+  assert.equal(plain.code, 'unauthorized');
+});
+
 test('a 403 says the token is not allowed here', async () => {
   const f = await serve({ tools: { get_task: () => ({ raw: { status: 403, type: 'text/plain', body: 'forbidden' } }) } });
   const error = await failure(api(f).getTask(1));

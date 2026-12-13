@@ -17,43 +17,58 @@ Two files:
 | `rules/codeweir.mdc` | `<repo>/.cursor/rules/codeweir.mdc` | tells the agent how to work on a Codeweir task |
 
 Neither file contains a secret, so both can be committed for the team.
+Nobody issues you a token: you sign in in the browser with your own Codeweir
+account (step 3).
 
-## 1. Get a token
+## 1. Set your address
 
-An admin of your Codeweir console issues it on the **Users** page. You cannot
-issue a token to yourself. To create tasks, attach drafts or delegate to
-ai-coder, the admin must tick **"Create tasks and attach drafts"**. Without
-it, the token can only read. The token is shown once. Treat it like a
-password.
+Your company's Codeweir address: if you open Codeweir at
+`yourcompany.cloud.codeweir.com`, it is
+`https://mcp-yourcompany.cloud.codeweir.com/mcp`. On your own server, your
+admin gives you the address, such as `https://mcp.example.com/mcp`. Always
+use `https://`. Either:
 
-## 2. Set two environment variables
+- **In one repository:** `npx codeweir init --cursor --address yourcompany`
+  writes `<repo>/.cursor/mcp.json` with the address in it; or
+- **For all projects:** copy `mcp.json.example` to `~/.cursor/mcp.json` (or
+  merge its `codeweir` entry into the file you have) and put the address in
+  your shell profile (`~/.zshrc`, `~/.bashrc`):
 
-In your shell profile (`~/.zshrc`, `~/.bashrc`):
+  ```sh
+  export CODEWEIR_MCP_URL="https://mcp-yourcompany.cloud.codeweir.com/mcp"   # your company's address
+  ```
+
+  `mcp.json.example` reads it with Cursor's `${env:NAME}` syntax, which
+  Cursor expands in `url` (Cursor docs, "MCP", "Config interpolation"). If
+  Cursor does not see the variable, quit it and start it from that shell with
+  `cursor .`, or write the address in place of `${env:CODEWEIR_MCP_URL}`.
+
+## 2. Install the rule
 
 ```sh
-export CODEWEIR_MCP_URL="https://mcp.example.com/mcp"   # your admin gives you this
-export CODEWEIR_MCP_TOKEN="<your token>"
-```
-
-`mcp.json.example` reads them with Cursor's `${env:NAME}` syntax. Cursor
-expands it in `url` and `headers` (Cursor docs, "MCP", "Config
-interpolation"). If Cursor does not see the variables, quit it and start it
-from that shell with `cursor .`.
-
-## 3. Install
-
-```sh
-# MCP server: copy, or merge the "codeweir" entry into an existing file
-cp mcp.json.example ~/.cursor/mcp.json
-
-# the rule, in each repository you work on
+# in each repository you work on
 mkdir -p <repo>/.cursor/rules
 cp rules/codeweir.mdc <repo>/.cursor/rules/
 ```
 
+## 3. Sign in
+
+The first time Cursor connects, the Codeweir server asks it to sign in, and
+Cursor opens your browser to your Codeweir console. Sign in there if it asks,
+check what Cursor will be able to do, and press **Allow**. If the browser
+does not open, sign in to `codeweir` in the MCP section of Cursor's settings.
+
 **Check it works:** open Cursor Settings and find the MCP section (its name
 varies between Cursor versions). `codeweir` must be listed as connected, with
 tools such as `list_tasks`, `get_task` and `attach_draft`.
+`npx codeweir doctor` checks the sign-in from a terminal and names the
+console you sign in to.
+
+**What your sign-in can do.** Everyone can read. Creating tasks, attaching
+drafts and delegating to ai-coder need a console role that can create tasks.
+A role changed later takes effect the next time you sign in. The sign-in
+lasts 90 days; then Cursor asks you to sign in again. You can disconnect it at
+any time under **Connected editors** on your own page in the console.
 
 ## Use it
 
@@ -113,10 +128,24 @@ Before it attaches a branch, Codeweir scans the branch's changes for secrets.
 A critical hit blocks the attach, but by then the branch is already in
 GitLab. Keep secrets out of commits before you push.
 
+## For CI
+
+Where no browser can open, use a token instead. An admin issues it on the
+**Users** page of the Codeweir console, and ticks **"Create tasks and attach
+drafts"** for `tasks.write`. Give the entry a header, and set
+`CODEWEIR_MCP_TOKEN` in that environment:
+
+```json
+"headers": { "Authorization": "Bearer ${env:CODEWEIR_MCP_TOKEN}" }
+```
+
+The token is shown once; treat it like a password.
+
 ## Troubleshooting
 
 | you see | it means |
 |---|---|
-| `codeweir` not connected, or HTTP 401 | the URL or token is wrong, revoked or not set in Cursor's environment. Start Cursor from the shell that has the variables |
-| "Your Codeweir token can read but not change tasks" | ask an admin for a token with "Create tasks and attach drafts" |
+| `codeweir` asks you to sign in, or HTTP 401 | you have not signed in yet, or the sign-in ended (after 90 days, or it was disconnected in the console). Sign in again from the MCP section of Cursor's settings |
+| `codeweir` not connected | the address is wrong or not set in Cursor's environment. Start Cursor from the shell that has `CODEWEIR_MCP_URL`, or run `npx codeweir doctor` to see which step fails |
+| "Your Codeweir token can read but not change tasks" | your console role cannot create tasks. Ask an admin for a role that can, then sign in again. With a CI token, the admin issues one with "Create tasks and attach drafts" |
 | "The Codeweir console is unreachable" | the MCP server is up but the console behind it is not. Try later, or tell your admin |

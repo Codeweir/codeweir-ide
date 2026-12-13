@@ -2,7 +2,7 @@
   "name": "codeweir",
   "displayName": "Codeweir",
   "description": "Codeweir's tasks in VS Code: stories, acceptance criteria, regulations and gates, with Claude Code, Copilot or Codeweir's ai-coder to write the code.",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "publisher": "Codeweir",
   "license": "Apache-2.0",
   "author": "Codeweir, Inc. <hello@codeweir.com>",
@@ -58,7 +58,7 @@
           "type": "string",
           "default": "",
           "scope": "application",
-          "markdownDescription": "Your Codeweir console's address, for example `acme.cloud.codeweir.com`, or the MCP URL your admin gave you, for example `https://mcp.example.com/mcp`. The token is not kept here: run **Codeweir: Set Token…**. When this and the token are both empty, `CODEWEIR_MCP_URL` and `CODEWEIR_MCP_TOKEN` from the environment are used."
+          "markdownDescription": "Your company's name in Codeweir, for example `acme` (which means `acme.cloud.codeweir.com`), your Codeweir console's address, or the MCP URL your admin gave you, for example `https://mcp.example.com/mcp`. **Codeweir: Sign In** asks for it when it is empty. No token is kept here. When this and the token are both empty, `CODEWEIR_MCP_URL` and `CODEWEIR_MCP_TOKEN` from the environment are used."
         }
       }
     },
@@ -134,6 +134,12 @@
         "category": "Codeweir"
       },
       {
+        "command": "codeweir.signIn",
+        "title": "Sign In",
+        "category": "Codeweir",
+        "icon": "$(sign-in)"
+      },
+      {
         "command": "codeweir.setToken",
         "title": "Set Token…",
         "category": "Codeweir"
@@ -174,7 +180,7 @@
     "viewsWelcome": [
       {
         "view": "codeweir.tasks",
-        "contents": "Codeweir is not set up yet. Put your console's address in the settings, then store the token an admin issued you on the console's Users page.\n[Open Settings](command:codeweir.openSettings)\n[Set Token…](command:codeweir.setToken)",
+        "contents": "Sign in to Codeweir to see your tasks. VS Code asks for your company's name (for example acme) if it has none, then opens your browser, where you approve the sign-in.\n[Sign in](command:codeweir.signIn)",
         "when": "!codeweir.configured"
       }
     ],
@@ -206,7 +212,7 @@
           "group": "settings@1"
         },
         {
-          "command": "codeweir.setToken",
+          "command": "codeweir.signIn",
           "when": "view == codeweir.tasks",
           "group": "settings@2"
         },
@@ -216,9 +222,14 @@
           "group": "settings@3"
         },
         {
-          "command": "codeweir.openSettings",
+          "command": "codeweir.setToken",
           "when": "view == codeweir.tasks",
           "group": "settings@4"
+        },
+        {
+          "command": "codeweir.openSettings",
+          "when": "view == codeweir.tasks",
+          "group": "settings@5"
         }
       ],
       "view/item/context": [

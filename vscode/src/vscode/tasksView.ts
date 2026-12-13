@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { CodeweirError, NOT_CONFIGURED, SETTINGS_CODES, userMessage } from '../core/errors';
+import { CodeweirError, NOT_CONFIGURED, SETTINGS_CODES, SIGN_IN_ENDED, userMessage } from '../core/errors';
 import { OPEN, TaskFilter, TaskRow } from '../core/model';
 import { riskColor, rowDescription, rowLabel, rowTooltip } from '../core/rows';
 import { Codeweir } from './codeweir';
@@ -92,10 +92,10 @@ export class TasksView implements vscode.TreeDataProvider<TaskRow>, vscode.Dispo
       if (call !== this.listCall) return;
       this.rows = [];
       const code = error instanceof CodeweirError ? error.code : undefined;
-      // Not set up: the view's welcome content says what to do, with buttons.
-      if (code === NOT_CONFIGURED) this.view.message = undefined;
+      // Not set up, or the sign-in ended: the view's welcome content offers Sign in.
+      if (code === NOT_CONFIGURED || code === SIGN_IN_ENDED) this.view.message = undefined;
       else {
-        const fix = code !== undefined && SETTINGS_CODES.has(code) ? ' Use "Codeweir: Set Token…" or "Codeweir: Open Settings" to fix it.' : '';
+        const fix = code !== undefined && SETTINGS_CODES.has(code) ? ' Use "Codeweir: Sign In" or "Codeweir: Open Settings" to fix it.' : '';
         this.view.message = `Could not load the tasks. ${userMessage(error)}${fix}`;
       }
     }

@@ -7,7 +7,7 @@ import { test } from 'node:test';
 const root = path.join(__dirname, '../../..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
-test('identity: Codeweir.codeweir 0.1.2, Apache-2.0, the PNG icon, AI/Chat/Other', () => {
+test('identity: Codeweir.codeweir 0.2.0, Apache-2.0, the PNG icon, AI/Chat/Other', () => {
   // The publisher is spelt as both registries hold it: the Marketplace's
   // publisher id and the Open VSX namespace are "Codeweir", and Open VSX
   // compares the case exactly. VS Code compares extension ids without case,
@@ -15,7 +15,12 @@ test('identity: Codeweir.codeweir 0.1.2, Apache-2.0, the PNG icon, AI/Chat/Other
   assert.equal(pkg.publisher, 'Codeweir');
   assert.equal(`${pkg.publisher}.${pkg.name}`.toLowerCase(), 'codeweir.codeweir');
   assert.equal(pkg.displayName, 'Codeweir');
-  assert.equal(pkg.version, '0.1.2');
+  assert.equal(pkg.version, '0.2.0');
+  const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+  assert.equal(lock.version, pkg.version);
+  assert.equal(lock.packages[''].version, pkg.version);
+  const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
+  assert.match(changelog, new RegExp(`^## ${pkg.version.replace(/\./g, '\\.')}$`, 'm'), 'the CHANGELOG has an entry for this version');
   assert.equal(pkg.license, 'Apache-2.0');
   assert.equal(pkg.icon, 'media/icon.png');
   assert.ok(fs.existsSync(path.join(root, pkg.icon)));
@@ -44,6 +49,19 @@ test('the MCP provider, the views and the address setting', () => {
   const props = pkg.contributes.configuration.properties;
   assert.deepEqual(Object.keys(props), ['codeweir.address']);
   assert.equal(props['codeweir.address'].scope, 'application', 'a workspace cannot point the token at another server');
+});
+
+test('signed out, the Tasks view offers Sign in, not Set Token… (§252.8 B1 #3, #5)', () => {
+  const welcome = pkg.contributes.viewsWelcome as Array<{ view: string; contents: string; when: string }>;
+  assert.equal(welcome.length, 1);
+  assert.equal(welcome[0].view, 'codeweir.tasks');
+  assert.equal(welcome[0].when, '!codeweir.configured');
+  assert.match(welcome[0].contents, /\[Sign in\]\(command:codeweir\.signIn\)/);
+  assert.doesNotMatch(welcome[0].contents, /setToken|token/i);
+  const titles = Object.fromEntries(pkg.contributes.commands.map((c: { command: string; title: string }) => [c.command, c.title]));
+  assert.equal(titles['codeweir.signIn'], 'Sign In');
+  assert.equal(titles['codeweir.signOut'], 'Sign Out');
+  assert.equal(titles['codeweir.setToken'], 'Set Token…', 'Set Token… stays, for CI and advanced use');
 });
 
 test('every command is in the Codeweir category, and every menu entry names a contributed command', () => {

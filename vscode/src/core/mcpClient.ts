@@ -45,6 +45,8 @@ export interface McpClientOptions {
   tokenHint?: string;
   /** Where a redirect tells the developer to put the new URL. */
   addressHint?: string;
+  /** Called on an HTTP 401; the error it returns, if any, is thrown in place of the token text. */
+  onUnauthorized?: () => CodeweirError | undefined;
 }
 
 const MAX_ANSWER_BYTES = 32 * 1024 * 1024;
@@ -67,6 +69,7 @@ export class McpClient {
   private readonly timeoutMs: number;
   private readonly tokenHint: string;
   private readonly addressHint: string;
+  private readonly onUnauthorized?: () => CodeweirError | undefined;
 
   constructor(
     readonly url: string,
@@ -78,6 +81,7 @@ export class McpClient {
     this.timeoutMs = options.timeoutMs ?? 90_000;
     this.tokenHint = options.tokenHint ?? 'Check the token, or ask an admin for a new one.';
     this.addressHint = options.addressHint ?? 'put that URL in the codeweir.address setting';
+    this.onUnauthorized = options.onUnauthorized;
   }
 
   /** Runs once per client; a failed initialize is tried again on the next call. */
@@ -259,6 +263,8 @@ export class McpClient {
 
   private checkStatus(status: number, headers: http.IncomingHttpHeaders, body: string): void {
     if (status === 401) {
+      const ended = this.onUnauthorized?.();
+      if (ended) throw ended;
       throw new CodeweirError(`The Codeweir MCP server refused the token (HTTP 401). ${this.tokenHint}`, 'unauthorized');
     }
     if (status === 403) {

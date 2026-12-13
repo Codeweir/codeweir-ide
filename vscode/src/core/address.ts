@@ -1,6 +1,8 @@
 // The address a person knows, as the MCP endpoint. The same rule as the
-// `npx codeweir` CLI's (cli/lib/address.js) and the Figma plugin's.
+// `npx codeweir` CLI's (cli/lib/address.js) and the Figma plugin's, plus the
+// company name alone (CONTRACTS.md §252.8 B1 #1).
 //
+//   acme                               -> https://mcp-acme.cloud.codeweir.com/mcp
 //   acme.cloud.codeweir.com            -> https://mcp-acme.cloud.codeweir.com/mcp
 //   https://acme.cloud.codeweir.com/x  -> https://mcp-acme.cloud.codeweir.com/mcp
 //   mcp-acme.cloud.codeweir.com        -> https://mcp-acme.cloud.codeweir.com/mcp
@@ -10,6 +12,11 @@
 // undefined when it is not an http(s) address.
 
 export const CLOUD_BASE = '.cloud.codeweir.com';
+
+// A single DNS label typed on its own (no scheme, dot, colon or slash) is a
+// company name: `acme` means acme.cloud.codeweir.com, `localhost` included.
+// The same rule as the CLI's BARE_LABEL.
+const BARE_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
 
 function cloudLabel(host: string): string | undefined {
   if (host.length > CLOUD_BASE.length && host.endsWith(CLOUD_BASE)) {
@@ -22,6 +29,7 @@ function cloudLabel(host: string): string | undefined {
 export function mcpUrl(raw: unknown): string | undefined {
   let s = String(raw == null ? '' : raw).trim();
   if (!s) return undefined;
+  if (BARE_LABEL.test(s)) s = s.toLowerCase() + CLOUD_BASE;
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = 'https://' + s;
   let u: URL;
   try {

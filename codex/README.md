@@ -15,57 +15,40 @@ review it.
 - **Codeweir's gates decide.** The plugin cannot approve anything.
 
 The plugin brings one skill, `codeweir-task`: the workflow. The connection to
-your Codeweir server is three lines in your Codex config (step 2), because
-every company has its own server address.
+your Codeweir server is two lines in your Codex config (step 1), because
+every company has its own server address, and one sign-in in the browser
+(step 2).
 
 ## What you need
 
 - The Codex CLI. This plugin was checked against `codex-cli 0.162.1`.
 - A local clone of the project's repository, with permission to push
   branches.
-- The address of your Codeweir MCP server and a Codeweir token (both below).
+- Your Codeweir account (the one you sign in to the console with) and your
+  company's Codeweir address. Nobody issues you a token: you sign in in the
+  browser (step 2).
 
-## 1. Get a token
+## 1. Connect Codex to your Codeweir server
 
-An admin of your Codeweir console issues it on the **Users** page. You cannot
-issue a token to yourself.
-
-- **For reading only** (list tasks, read a task, read conventions, search
-  the vault), the default token is enough.
-- **For creating tasks, attaching drafts and delegating to ai-coder**, the
-  admin must tick **"Create tasks and attach drafts"** when issuing the
-  token. Without it, those three answer: "Your Codeweir token can read but not
-  change tasks."
-
-The token is shown once. Treat it like a password.
-
-## 2. Connect Codex to your Codeweir server
-
-Add these three lines to `~/.codex/config.toml`:
+Add these two lines to `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.codeweir]
-url = "https://mcp.example.com/mcp"   # your admin gives you this
-bearer_token_env_var = "CODEWEIR_MCP_TOKEN"
+url = "https://mcp-yourcompany.cloud.codeweir.com/mcp"   # your company's address
 ```
 
-The same from a terminal:
+If you open Codeweir at `yourcompany.cloud.codeweir.com`, that is your
+address. On your own server, your admin gives you the address, such as
+`https://mcp.example.com/mcp`. Always use `https://`.
+
+The same from a terminal, either of:
 
 ```sh
-codex mcp add codeweir --url https://mcp.example.com/mcp --bearer-token-env-var CODEWEIR_MCP_TOKEN
+npx codeweir init --codex --address yourcompany
+codex mcp add codeweir --url https://mcp-yourcompany.cloud.codeweir.com/mcp
 ```
 
-Put the token in your shell profile (`~/.zshrc`, `~/.bashrc`), not in any
-repository and not in `config.toml`:
-
-```sh
-export CODEWEIR_MCP_TOKEN="<your token>"
-```
-
-Start `codex` from a shell that has it. Always use `https://`, because the
-token travels in a header.
-
-**Recommended:** add a fourth line under `[mcp_servers.codeweir]`, so that
+**Recommended:** add a third line under `[mcp_servers.codeweir]`, so that
 Codex asks you before every tool that changes something in Codeweir
 (`create_task`, `delegate_task`, `attach_draft`). The read tools are marked
 read-only by the server and run without asking.
@@ -73,6 +56,31 @@ read-only by the server and run without asking.
 ```toml
 default_tools_approval_mode = "writes"
 ```
+
+## 2. Sign in
+
+```sh
+codex mcp login codeweir
+```
+
+Your browser opens your Codeweir console: sign in there if it asks, check
+what Codex will be able to do, and press **Allow**. Codex keeps the sign-in.
+On a machine without a browser, run `codex mcp login codeweir --no-browser`,
+open the address it prints on any machine, and paste the address the browser
+ends on back into the terminal.
+
+**What your sign-in can do.** Everyone can read: list tasks, read a task,
+read conventions, search the vault. Creating tasks, attaching drafts and
+delegating to ai-coder need a console role that can create tasks. Without
+it, those three answer: "Your Codeweir token can read but not change tasks."
+A role changed later takes effect the next time you sign in.
+
+**How long it lasts.** 90 days. Then run `codex mcp login codeweir` again.
+You can disconnect Codex at any time under **Connected editors** on your own
+page in the console.
+
+`npx codeweir doctor` checks the sign-in from a terminal and names the
+console you sign in to.
 
 ## 3. Install the plugin
 
@@ -92,8 +100,8 @@ codex plugin add codeweir@codeweir
 **Check it works:**
 
 ```sh
-codex plugin list      # codeweir@codeweir  installed, enabled  1.0.0
-codex mcp list         # codeweir  https://mcp.example.com/mcp  CODEWEIR_MCP_TOKEN  enabled  Bearer token
+codex plugin list      # codeweir@codeweir  installed, enabled  1.1.0
+codex mcp list         # lists codeweir with your address
 ```
 
 Inside Codex, `/mcp` lists the server's tools.
@@ -157,13 +165,28 @@ Before it attaches a branch, Codeweir scans the branch's changes for secrets. A
 critical hit blocks the attach, but by then the branch is already in GitLab.
 Keep secrets out of commits before you push.
 
+## For CI
+
+Where no browser can open, use a token instead. An admin issues it on the
+**Users** page of the Codeweir console, and ticks **"Create tasks and attach
+drafts"** for `tasks.write`. Add a line under `[mcp_servers.codeweir]`:
+
+```toml
+bearer_token_env_var = "CODEWEIR_MCP_TOKEN"
+```
+
+and set `CODEWEIR_MCP_TOKEN` in the environment that starts `codex`, never in
+`config.toml` or a repository. The token is shown once; treat it like a
+password.
+
 ## Troubleshooting
 
 | you see | it means |
 |---|---|
 | Codex has no `codeweir` tools | `[mcp_servers.codeweir]` is missing from `~/.codex/config.toml`, or Codex was started before you added it. Check `codex mcp list`, then restart Codex. |
-| HTTP 401 from the server | The token is wrong, expired or revoked, **or `CODEWEIR_MCP_TOKEN` is not set** in the shell that started `codex`. Check `echo $CODEWEIR_MCP_TOKEN`. |
-| "Your Codeweir token can read but not change tasks" | Ask an admin for a token with "Create tasks and attach drafts". |
+| HTTP 401 from the server | You have not signed in yet, or the sign-in ended (after 90 days, or it was disconnected in the console). Run `codex mcp login codeweir`. With a CI token: it is wrong, expired or revoked, **or `CODEWEIR_MCP_TOKEN` is not set** in the shell that started `codex`. |
+| The sign-in fails, or the browser shows an error | Run `npx codeweir doctor --address <your address>`: it says which step fails. |
+| "Your Codeweir token can read but not change tasks" | Your console role cannot create tasks. Ask an admin for a role that can, then run `codex mcp login codeweir` again. With a CI token, the admin issues one with "Create tasks and attach drafts". |
 | "The Codeweir console is unreachable" | The MCP server is up but the console behind it is not. Try again later, or tell your admin. |
 | `draft_open` when attaching | The task already has an open draft. The message says which branch to continue on, or close that MR in GitLab first. |
 | `summary_too_long` when attaching | The compliance summary is over 4000 characters. Codex shortens it, keeps every tag, and attaches again. |

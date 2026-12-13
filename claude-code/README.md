@@ -27,36 +27,30 @@ Or, if you prefer, ask Codeweir's ai-coder to write the draft on the server
 - Claude Code 2.1.284 or later. This plugin was checked against 2.1.284.
 - A local clone of the project's repository, with permission to push
   branches.
-- The address of your Codeweir MCP server and a Codeweir token (both below).
+- Your Codeweir account (the one you sign in to the console with) and your
+  company's Codeweir address. Nobody issues you a token: you sign in in the
+  browser (step 3).
 
-## 1. Get a token
+## 1. Set your address
 
-An admin of your Codeweir console issues it on the **Users** page. You cannot
-issue a token to yourself.
-
-- **For reading only** (list tasks, read a task, read conventions, search
-  the vault), the default token is enough.
-- **For creating tasks, attaching drafts and delegating to ai-coder**, the
-  admin must tick **"Create tasks and attach drafts"** when issuing the
-  token. Without it, those three commands answer: "Your Codeweir token can read
-  but not change tasks."
-
-The token is shown once. Treat it like a password.
-
-## 2. Set two environment variables
-
-Put these in your shell profile (`~/.zshrc`, `~/.bashrc`), not in any
-repository:
+Put this in your shell profile (`~/.zshrc`, `~/.bashrc`). It is not a secret:
 
 ```sh
-export CODEWEIR_MCP_URL="https://mcp.example.com/mcp"   # your admin gives you this
-export CODEWEIR_MCP_TOKEN="<your token>"
+export CODEWEIR_MCP_URL="https://mcp-yourcompany.cloud.codeweir.com/mcp"   # your company's address
 ```
 
-Start `claude` from a shell that has them. The plugin reads them when Claude
-Code starts. Always use `https://`, because the token travels in a header.
+If you open Codeweir at `yourcompany.cloud.codeweir.com`, your address is
+`https://mcp-yourcompany.cloud.codeweir.com/mcp`. On your own server, your
+admin gives you the address, such as `https://mcp.example.com/mcp`. Start
+`claude` from a shell that has the variable; the plugin reads it when Claude
+Code starts. Always use `https://`.
 
-## 3. Install
+Without the plugin, `npx codeweir init --address yourcompany` writes the
+server into the repository's `.mcp.json` instead: you get the tools, but not
+this plugin's commands. Use one or the other, so that Claude does not see
+every tool twice.
+
+## 2. Install
 
 **From the marketplace** (inside Claude Code):
 
@@ -83,6 +77,14 @@ The same works from a terminal: `claude plugin marketplace add …`, then
 claude --plugin-dir /path/to/codeweir-ide/claude-code
 ```
 
+## 3. Sign in
+
+The first time, Claude Code shows that the Codeweir server needs you to sign
+in. Inside Claude Code, run `/mcp`, choose the `codeweir` server, and sign in.
+Your browser opens your Codeweir console: sign in there if it asks, check
+what Claude Code will be able to do, and press **Allow**. If the browser does
+not open, copy the address Claude Code shows into it.
+
 **Check it works:**
 
 ```sh
@@ -92,10 +94,22 @@ claude mcp list
 The list must contain a line like this:
 
 ```
-plugin:codeweir:codeweir: https://mcp.example.com/mcp (HTTP) - ✔ Connected
+plugin:codeweir:codeweir: https://mcp-yourcompany.cloud.codeweir.com/mcp (HTTP) - ✔ Connected
 ```
 
-Inside Claude Code, `/mcp` shows the same.
+Before you sign in, the same line ends with `! Needs authentication`. Inside
+Claude Code, `/mcp` shows the same. `npx codeweir doctor` checks the sign-in
+from a terminal and names the console you sign in to.
+
+**What your sign-in can do.** Everyone can read: list tasks, read a task,
+read conventions, search the vault. Creating tasks, attaching drafts and
+delegating to ai-coder need a console role that can create tasks. A role
+changed later takes effect the next time you sign in.
+
+**How long it lasts.** 90 days. Then Claude Code shows `! Needs authentication`
+again, and you sign in the same way. You can disconnect it at any time under
+**Connected editors** on your own page in the console; to sign out on this
+machine, use **Clear authentication** in the `/mcp` menu.
 
 If you already added the Codeweir bridge (`codeweir-mcp-bridge`) for the same
 server by hand, remove one of the two, so that Claude does not see every
@@ -159,7 +173,7 @@ hides a flag.
 | Who reviews the code, and whether it is approved | Whether to write it yourself or hand it to ai-coder |
 
 `attach_draft` only opens or links a Draft MR. Codeweir uses the project's own
-GitLab credential for that, so your token never touches GitLab. The review
+GitLab credential for that, so your sign-in never touches GitLab. The review
 gate then waits on the people who hold it. Later pushes to the same branch
 update the same MR, so you do not need to attach again.
 
@@ -187,13 +201,37 @@ self-review), and read-only git (`status`, `log`, `diff`, `fetch`, …). `create
 for permission, and so do file edits and `git push`, unless you have allowed
 them yourself.
 
+## For CI
+
+Where no browser can open (CI, `claude -p` on a server), use a token instead.
+An admin issues it on the **Users** page of the Codeweir console, and ticks
+**"Create tasks and attach drafts"** for `tasks.write`. Give the server a
+header in the MCP config your CI uses, and set `CODEWEIR_MCP_TOKEN` there:
+
+```json
+{
+  "mcpServers": {
+    "codeweir": {
+      "type": "http",
+      "url": "${CODEWEIR_MCP_URL}",
+      "headers": { "Authorization": "Bearer ${CODEWEIR_MCP_TOKEN}" }
+    }
+  }
+}
+```
+
+With a header configured, Claude Code sends it and does not sign in in the
+browser. The token is shown once; treat it like a password.
+
 ## Troubleshooting
 
 | you see | it means |
 |---|---|
 | `Missing environment variables: CODEWEIR_MCP_URL` | `CODEWEIR_MCP_URL` is not set in the shell that started `claude`. |
-| `Server rejected the configured Authorization header (HTTP 401)` | The token is wrong, expired or revoked, **or `CODEWEIR_MCP_TOKEN` is not set.** Claude Code does not report a missing token variable: it sends the placeholder text instead. Check `echo $CODEWEIR_MCP_TOKEN`. |
-| "Your Codeweir token can read but not change tasks" | Ask an admin for a token with "Create tasks and attach drafts". |
+| `! Needs authentication` | You have not signed in yet, or the sign-in ended (after 90 days, or it was disconnected in the console). Run `/mcp`, choose `codeweir`, and sign in. |
+| The sign-in fails, or the browser shows an error | Run `npx codeweir doctor` with the same address: it says which step fails. |
+| "Your Codeweir token can read but not change tasks" | Your console role cannot create tasks. Ask an admin for a role that can, then sign in again (`/mcp`, **Clear authentication**, sign in). With a CI token, the admin issues one with "Create tasks and attach drafts". |
+| `Server rejected the configured Authorization header (HTTP 401)` | Only with a token header (For CI): the token is wrong, expired or revoked, **or `CODEWEIR_MCP_TOKEN` is not set**. Claude Code does not report a missing token variable: it sends the placeholder text instead. Check `echo $CODEWEIR_MCP_TOKEN`. |
 | "The Codeweir console is unreachable" | The MCP server is up but the console behind it is not. Try again later, or tell your admin. |
 | `draft_open` when attaching | The task already has an open draft. The message says which branch to continue on, or close that MR in GitLab first. |
 | `summary_too_long` when attaching | The compliance summary is over 4000 characters. Claude shortens it, keeps every tag, and attaches again. |

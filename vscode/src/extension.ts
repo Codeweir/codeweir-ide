@@ -4,8 +4,9 @@
 
 import * as vscode from 'vscode';
 import { Actions, CHAT_OPEN } from './vscode/actions';
-import { Codeweir } from './vscode/codeweir';
+import { Codeweir, TOKEN_KEY } from './vscode/codeweir';
 import { registerMcpProvider } from './vscode/mcpProvider';
+import { SignIn } from './vscode/signIn';
 import { TaskStatus } from './vscode/statusBar';
 import { TasksView } from './vscode/tasksView';
 import { TASK_VIEW, TaskView } from './vscode/taskView';
@@ -19,6 +20,12 @@ export interface TestApi {
   shownHtml(): string;
   mcpProvided: boolean;
   chatAvailable: boolean;
+  /** Whether a usable connection is set (the welcome content shows when it is not). */
+  configured(): boolean;
+  /** Whether a token is in secret storage, and whether it came from a sign-in. The token itself is never returned. */
+  stored(): Promise<{ token: boolean; signedIn: boolean }>;
+  /** Replaces the browser opener of Sign In; returns the links it was asked to open. */
+  captureOpener(): string[];
   /** The MCP provider's two calls, as VS Code makes them; undefined when the editor has no such API. */
   mcp?: {
     provide(): Promise<Array<{ label: string; uri: string; headers: Record<string, string> }>>;
@@ -40,6 +47,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<TestAp
   actions = new Actions(codeweir, tasks, detail);
   const a = actions;
   const status = new TaskStatus(codeweir);
+  const signIn = new SignIn(codeweir);
   context.subscriptions.push(codeweir, tasks, detail, status);
   context.subscriptions.push(vscode.window.registerWebviewViewProvider(TASK_VIEW, detail));
 
@@ -72,6 +80,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<TestAp
     'codeweir.attachBranch': (arg) => a.attachBranch(arg),
     'codeweir.openInConsole': (arg) => a.openInConsole(arg),
     'codeweir.testConnection': () => a.testConnection(),
+    'codeweir.signIn': () => signIn.run(),
     'codeweir.setToken': () => a.setToken(),
     'codeweir.signOut': () => a.signOut(),
     'codeweir.openSettings': () => a.openSettings(),
@@ -85,6 +94,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<TestAp
   a.chatAvailable = (await vscode.commands.getCommands(true)).includes(CHAT_OPEN);
   await vscode.commands.executeCommand('setContext', 'codeweir.chatAvailable', a.chatAvailable);
 
+  await codeweir.ready;
   void tasks.reload();
   void status.start();
 
@@ -102,6 +112,18 @@ export async function activate(context: vscode.ExtensionContext): Promise<TestAp
     shownHtml: () => detail.html,
     mcpProvided: a.mcpProvided,
     chatAvailable: a.chatAvailable,
+    configured: () => codeweir.configured,
+    async stored() {
+      return { token: (await context.secrets.get(TOKEN_KEY)) !== undefined, signedIn: codeweir.signInRecord() !== undefined };
+    },
+    captureOpener() {
+      const opened: string[] = [];
+      signIn.opener = async (url) => {
+        opened.push(url);
+        return true;
+      };
+      return opened;
+    },
     mcp: mcp && {
       async provide() {
         const defs = (await mcp.provider.provideMcpServerDefinitions(new vscode.CancellationTokenSource().token)) ?? [];

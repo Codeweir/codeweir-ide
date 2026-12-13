@@ -5,13 +5,15 @@ import { statusLine } from '../core/prompts';
 import { Codeweir } from './codeweir';
 import { API, gitApi, Repository } from './git';
 
+export const SIGN_IN_TEXT = '$(sign-in) Codeweir: Sign in';
+
 /**
  * "Codeweir #482 · G5 waits on Jake H." for the task the current branch names;
  * hidden when the branch names none. A click shows that task. It reads the
  * branch on the git repository's state-change event and asks the server only
  * when the branch changed; otherwise it reuses what the Task view loads. It
  * never polls. With several repositories it uses the first, as the IntelliJ
- * plugin does.
+ * plugin does. When Codeweir is not set up, it offers "Sign in" instead.
  */
 export class TaskStatus implements vscode.Disposable {
   private readonly item: vscode.StatusBarItem;
@@ -21,6 +23,7 @@ export class TaskStatus implements vscode.Disposable {
   private branch?: string;
   private taskId?: number;
   private task?: TaskDetail;
+  private shown = false;
 
   constructor(private readonly codeweir: Codeweir) {
     this.item = vscode.window.createStatusBarItem('codeweir.task', vscode.StatusBarAlignment.Right, 100);
@@ -34,12 +37,13 @@ export class TaskStatus implements vscode.Disposable {
     );
   }
 
-  /** The item's text, for the extension-host tests. */
+  /** The item's text while it is shown, for the extension-host tests. */
   get text(): string {
-    return this.taskId === undefined ? '' : this.item.text;
+    return this.shown ? this.item.text : '';
   }
 
   async start(): Promise<void> {
+    this.update();
     const git = await gitApi();
     if (!git) return;
     this.git = git;
@@ -76,7 +80,7 @@ export class TaskStatus implements vscode.Disposable {
       this.task = undefined;
       this.update();
     }
-    if (id === undefined) return;
+    if (id === undefined || !this.codeweir.configured) return;
     void this.load(id);
   }
 
@@ -96,14 +100,27 @@ export class TaskStatus implements vscode.Disposable {
 
   private update(): void {
     const id = this.taskId;
+    if (!this.codeweir.configured) {
+      this.item.text = SIGN_IN_TEXT;
+      this.item.tooltip = 'Sign in to your Codeweir console. Your browser opens, and you approve the sign-in there.';
+      this.item.command = { title: 'Sign In', command: 'codeweir.signIn' };
+      this.setShown(true);
+      return;
+    }
     if (id === undefined) {
-      this.item.hide();
+      this.setShown(false);
       return;
     }
     this.item.text = statusLine(id, this.task);
     this.item.tooltip = `Branch ${this.branch} names Codeweir task #${id}. Click to open it.`;
     this.item.command = { title: 'Show Task', command: 'codeweir.showTask', arguments: [id] };
-    this.item.show();
+    this.setShown(true);
+  }
+
+  private setShown(shown: boolean): void {
+    this.shown = shown;
+    if (shown) this.item.show();
+    else this.item.hide();
   }
 
   dispose(): void {

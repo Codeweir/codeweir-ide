@@ -296,7 +296,10 @@ export class Actions {
     }
   }
 
-  /** Stores the token in secret storage; asks for the address first when none is set. */
+  /**
+   * For CI and advanced use: stores a token an admin issued in secret
+   * storage; asks for the address first when none is set. People sign in.
+   */
   async setToken(): Promise<void> {
     if (this.codeweir.address() === '') {
       const address = await vscode.window.showInputBox({
@@ -324,9 +327,21 @@ export class Actions {
     if (choice === test) await vscode.commands.executeCommand('codeweir.testConnection');
   }
 
-  async signOut(): Promise<void> {
-    await this.codeweir.deleteToken();
-    void vscode.window.showInformationMessage("The Codeweir token is deleted from the editor's secret storage.");
+  /** A signed-in token is revoked at the console (best effort, 5 s), then deleted. Returns what it showed, for the tests. */
+  async signOut(): Promise<string> {
+    const outcome = await vscode.window.withProgress(
+      { location: vscode.ProgressLocation.Window, title: 'Signing out of Codeweir…' },
+      () => this.codeweir.signOut(),
+    );
+    const text = {
+      revoked: 'Signed out of Codeweir. The console has revoked the sign-in.',
+      not_revoked:
+        'Signed out of Codeweir. The console could not be reached to revoke the sign-in: disconnect VS Code under Connected editors on your page in the console.',
+      deleted: "The Codeweir token is deleted from the editor's secret storage.",
+      none: 'You are not signed in to Codeweir.',
+    }[outcome];
+    void vscode.window.showInformationMessage(text);
+    return text;
   }
 
   openSettings(): Thenable<unknown> {

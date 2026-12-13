@@ -11,20 +11,29 @@ decide at the gates in the Codeweir console; the agent never approves anything.
 If you prefer, "Let Codeweir write it" hands the draft to Codeweir's ai-coder on
 the server instead.
 
-**Before you start**, for every editor:
+**Before you start**, for every editor: your Codeweir account and your
+company's Codeweir address. If you open Codeweir at
+`yourcompany.cloud.codeweir.com`, your company's name is `yourcompany` and
+its MCP address is `https://mcp-yourcompany.cloud.codeweir.com/mcp`. On your
+own server, your admin gives you the address, such as
+`https://mcp.example.com/mcp`.
 
-- **A token.** An admin of your Codeweir console issues it on the **Users**
-  page. The default token reads. To create tasks, attach drafts and delegate
-  to ai-coder, the admin ticks **"Create tasks and attach drafts"**
-  (`tasks.write`).
-- **Your server's address**, from the same admin, for example
-  `https://mcp.example.com/mcp`.
+In Claude Code, Codex, Cursor and VS Code there is no token to copy. You add
+the address, and the first time your editor uses Codeweir you sign in in the
+browser with your own account and press **Allow**. Reading is open to
+everyone who signs in; creating tasks, attaching drafts and delegating to
+ai-coder need a console role that can create tasks. A sign-in lasts 90 days,
+and you can disconnect an editor at any time under **Connected editors** on
+your own page in the console.
+
+`npx codeweir init --address yourcompany` writes the address into Claude
+Code's, Cursor's (`--cursor`) or Codex's (`--codex`) config for you, and
+`npx codeweir doctor` checks that the sign-in works: [cli/README.md](cli/README.md).
 
 ## Claude Code
 
 ```sh
-export CODEWEIR_MCP_URL="https://mcp.example.com/mcp"
-export CODEWEIR_MCP_TOKEN="<your token>"
+export CODEWEIR_MCP_URL="https://mcp-yourcompany.cloud.codeweir.com/mcp"
 ```
 
 Then, inside Claude Code:
@@ -32,35 +41,39 @@ Then, inside Claude Code:
 ```
 /plugin marketplace add Codeweir/codeweir-ide
 /plugin install codeweir@codeweir
+/mcp
 ```
 
-Commands, regulations and troubleshooting: [claude-code/README.md](claude-code/README.md).
+In `/mcp`, choose `codeweir` and sign in in the browser. Commands,
+regulations and troubleshooting: [claude-code/README.md](claude-code/README.md).
 
 ## OpenAI Codex
 
-In `~/.codex/config.toml`, and `export CODEWEIR_MCP_TOKEN="<your token>"` in your shell:
+In `~/.codex/config.toml` (or `npx codeweir init --codex --address yourcompany`):
 
 ```toml
 [mcp_servers.codeweir]
-url = "https://mcp.example.com/mcp"
-bearer_token_env_var = "CODEWEIR_MCP_TOKEN"
+url = "https://mcp-yourcompany.cloud.codeweir.com/mcp"
 ```
 
 ```sh
+codex mcp login codeweir
 codex plugin marketplace add Codeweir/codeweir-ide
 codex plugin add codeweir@codeweir
 ```
 
-Usage (`$codeweir-task`), regulations and troubleshooting: [codex/README.md](codex/README.md).
+`codex mcp login codeweir` opens the browser to sign in, once. Usage
+(`$codeweir-task`), regulations and troubleshooting: [codex/README.md](codex/README.md).
 
 ## Cursor
 
 ```sh
-cp cursor/mcp.json.example ~/.cursor/mcp.json          # reads CODEWEIR_MCP_URL and CODEWEIR_MCP_TOKEN
+npx codeweir init --cursor --address yourcompany --dir <repo>   # or: cp cursor/mcp.json.example ~/.cursor/mcp.json (reads CODEWEIR_MCP_URL)
 mkdir -p <repo>/.cursor/rules && cp cursor/rules/codeweir.mdc <repo>/.cursor/rules/
 ```
 
-Then ask Cursor's agent "implement Codeweir task 482". Details: [cursor/README.md](cursor/README.md).
+The first time Cursor connects, it opens the browser to sign in. Then ask
+Cursor's agent "implement Codeweir task 482". Details: [cursor/README.md](cursor/README.md).
 
 ## IntelliJ IDEA and other JetBrains IDEs
 
@@ -84,11 +97,19 @@ chat, so Copilot can implement a task.
 
 - **Install:** search for "Codeweir" in the Extensions view, or install the
   `codeweir-<version>.vsix` your admin gives you (**Install from VSIX…**).
-- **Connect:** run **Codeweir: Set Token…** with your server's address and
-  the token from your admin. With nothing set, `CODEWEIR_MCP_URL` and
-  `CODEWEIR_MCP_TOKEN` from the environment are used.
+- **Connect:** run **Codeweir: Sign In**, give your company's name or
+  address, and approve the code in the browser.
 
 Details: [vscode/README.md](vscode/README.md).
+
+## For CI
+
+Where no browser can open, use a token: an admin issues it on the **Users**
+page of the Codeweir console (tick **"Create tasks and attach drafts"** for
+`tasks.write`). Each editor's README shows where it goes, under "For CI":
+an `Authorization: Bearer ${CODEWEIR_MCP_TOKEN}` header, or Codex's
+`bearer_token_env_var = "CODEWEIR_MCP_TOKEN"`. VS Code keeps **Codeweir: Set
+Token…** for the same purpose.
 
 ## License
 

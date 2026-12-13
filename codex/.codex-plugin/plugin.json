@@ -1,6 +1,6 @@
 {
   "name": "codeweir",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Take a task from Codeweir, implement it on your own branch with Codex, self-review the diff against the client's regulations, and attach the pushed branch as the task's Draft MR. Or hand the draft to Codeweir's ai-coder.",
   "author": {
     "name": "Codeweir",

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // codeweir: connect your editor's AI assistant to your Codeweir workspace
-// (CONTRACTS.md §243).
+// (CONTRACTS.md §243; no token in any config since §252.8).
 
 const path = require('node:path');
 const readline = require('node:readline/promises');
@@ -14,18 +14,23 @@ const HELP = `codeweir ${version}: connect your editor's AI assistant to Codewei
 
 Usage:
   npx codeweir init [--claude | --cursor | --codex] [--address <address>] [--dir <path>]
-  npx codeweir doctor
+  npx codeweir doctor [--address <address>] [--dir <path>]
   npx codeweir --version
 
-init     Writes the Codeweir MCP server into your editor's config:
+init     Writes the Codeweir MCP server's address into your editor's config:
            --claude  ./.mcp.json            (the default)
            --cursor  ./.cursor/mcp.json
            --codex   ~/.codex/config.toml
-         --address is the address you open Codeweir at, such as
-         yourcompany.cloud.codeweir.com, or the MCP URL your admin gave you.
-         The token is never written to a file: init prints the two lines
-         to put in your shell profile.
-doctor   Checks the connection with CODEWEIR_MCP_URL and CODEWEIR_MCP_TOKEN.
+         --address is your company's name (acme), the address you open
+         Codeweir at (acme.cloud.codeweir.com), or the MCP URL your admin
+         gave you. Nothing else is written: no token. Your editor signs in
+         in your browser the first time it uses Codeweir (Codex: run
+         codex mcp login codeweir once).
+doctor   Checks that your editor can sign in: the server's sign-in metadata,
+         the console it names, a matching issuer and PKCE (S256). The address
+         comes from --address, CODEWEIR_MCP_URL, or the config init wrote.
+         With CODEWEIR_MCP_TOKEN set (CI), it also lists the tools with that
+         token.
 
 Docs: https://docs.codeweir.com/guides/mcp-setup
 `;
@@ -59,45 +64,70 @@ async function ask(question) {
   }
 }
 
-async function init(o, io) {
+// The sentence init ends with (§252.8 B2 #2): the editor signs in itself.
+const SIGN_IN = {
+  claude: 'The first time your editor uses Codeweir, it opens your browser to sign in.\n' +
+    'In Claude Code, run /mcp and choose codeweir to sign in.',
+  cursor: 'The first time your editor uses Codeweir, it opens your browser to sign in.\n' +
+    'If Cursor does not, sign in to codeweir in the MCP section of its settings.',
+  codex: 'Run  codex mcp login codeweir  once: it opens your browser to sign in.',
+};
+
+// shown makes a path relative to the current folder when it is inside it.
+function shown(file) {
+  const rel = path.relative(process.cwd(), file);
+  return rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel : file;
+}
+
+async function init(o, io, opts) {
   let raw = o.address || process.env.CODEWEIR_MCP_URL || '';
-  if (!raw) raw = await ask('Your Codeweir address (such as yourcompany.cloud.codeweir.com): ');
-  if (!raw) throw new UsageError('give the address you open Codeweir at: npx codeweir init --address yourcompany.cloud.codeweir.com');
+  if (!raw) raw = await ask('Your company\'s name in Codeweir, or the address you open it at (such as acme, or acme.cloud.codeweir.com): ');
+  if (!raw) throw new UsageError('give your company\'s name or the address you open Codeweir at: npx codeweir init --address yourcompany');
   const url = mcpUrl(raw);
   if (!url) throw new UsageError(JSON.stringify(raw) + ' is not a web address');
 
-  const file = cfg.targetFile(o.target, o.dir);
+  const file = cfg.targetFile(o.target, o.dir, opts.home);
   const existing = cfg.readIfExists(file);
   let res;
   try {
-    res = o.target === 'codex' ? cfg.mergeCodex(existing, url) : cfg.mergeJson(existing, o.target);
+    res = o.target === 'codex' ? cfg.mergeCodex(existing, url) : cfg.mergeJson(existing, o.target, url);
   } catch (e) {
     if (e instanceof cfg.ConfigError) throw new UsageError(file + ': ' + e.message);
     throw e;
   }
-  const rel = path.relative(process.cwd(), file);
-  const where = rel && !rel.startsWith('..') ? rel : file;
+  const where = shown(file);
   if (res.state === 'present') {
-    io.out(where + ' already has a [mcp_servers.codeweir] table; it was left as it is. It should read:\n\n' + cfg.codexBlock(url));
+    io.out(where + ' already has a [mcp_servers.codeweir] table; it was left as it is. It should read:\n\n' +
+      cfg.codexBlock(url) + (res.notes.length ? '\n' + res.notes.join('\n') : ''));
   } else if (res.state === 'unchanged') {
-    io.out(where + ': the codeweir server is already set.');
+    io.out(where + ': the codeweir server is already set to ' + url + '.');
   } else {
     cfg.write(file, res.text);
-    io.out(where + ': ' + { created: 'created with', added: 'added', updated: 'updated' }[res.state] + ' the codeweir server.');
+    const did = { created: 'created with', added: 'added', updated: 'updated' }[res.state];
+    const gone = res.dropped && res.dropped.length ? ' Removed from it: ' + res.dropped.join(', ') + '.' : '';
+    io.out(where + ': ' + did + ' the codeweir server, ' + url + '.' + gone);
   }
-  io.out(`
-Put these two lines in your shell profile (~/.zshrc or ~/.bashrc), not in any repository:
-
-  export CODEWEIR_MCP_URL="${url}"
-  export CODEWEIR_MCP_TOKEN="nxm_..."   # your token: an admin issues it on the Users page
-
-Then open a new terminal and run:  npx codeweir doctor`);
+  io.out('\n' + SIGN_IN[o.target] + '\nNo token is needed, and none was written: you sign in with your own Codeweir account.');
   if (o.target === 'claude' || o.target === 'cursor') {
-    io.out('\n' + where + ' holds no secret, so it can be committed for the whole team.');
+    io.out(where + ' holds no secret, so it can be committed for the whole team.');
+  }
+  io.out('\nCheck it any time:  npx codeweir doctor');
+}
+
+async function doctorCmd(o, io, opts) {
+  const r = await doctor({ ...opts, given: o.address, dir: o.dir });
+  io.out('Checked ' + r.url + ' (from ' + (r.from.includes(path.sep) ? shown(r.from) : r.from) + ').');
+  if (r.issuer) io.out('Signs in to ' + r.issuer);
+  if (r.signInProblem) io.out('Signing in in the browser does not work here: ' + r.signInProblem);
+  if (r.tools !== undefined) {
+    io.out('Connected to ' + r.server + (r.version ? ' ' + r.version : '') + ' with CODEWEIR_MCP_TOKEN: ' + r.tools + ' tools.');
+  } else {
+    io.out('Your editor opens that console in your browser to sign in the first time it uses Codeweir (Codex: codex mcp login codeweir).');
   }
 }
 
-async function main(argv, io = { out: (s) => console.log(s), err: (s) => console.error(s) }) {
+// main runs one command. opts is for tests: {home, get, fetchFn}.
+async function main(argv, io = { out: (s) => console.log(s), err: (s) => console.error(s) }, opts = {}) {
   let o;
   try {
     o = parse(argv);
@@ -110,13 +140,11 @@ async function main(argv, io = { out: (s) => console.log(s), err: (s) => console
         io.out(version);
         return 0;
       case 'init':
-        await init(o, io);
+        await init(o, io, opts);
         return 0;
-      case 'doctor': {
-        const r = await doctor();
-        io.out('Connected to ' + r.server + (r.version ? ' ' + r.version : '') + ' at ' + r.url + ': ' + r.tools + ' tools.');
+      case 'doctor':
+        await doctorCmd(o, io, opts);
         return 0;
-      }
       default:
         throw new UsageError('unknown command ' + JSON.stringify(o.cmd) + '; run npx codeweir --help');
     }

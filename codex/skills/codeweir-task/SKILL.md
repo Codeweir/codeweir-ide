@@ -22,9 +22,11 @@ The tools come from the MCP server named `codeweir`: `list_tasks`, `get_task`,
 Codeweir.
 
 If the `codeweir` tools are not available, stop and tell the developer: the
-server is added in `~/.codex/config.toml` as `[mcp_servers.codeweir]`, with the
-address their admin gave them and `bearer_token_env_var = "CODEWEIR_MCP_TOKEN"`.
-Codex must be started from a shell where `CODEWEIR_MCP_TOKEN` is set.
+server is added in `~/.codex/config.toml` as `[mcp_servers.codeweir]`, with
+their company's Codeweir address as `url` (`npx codeweir init --codex` writes
+it), and they sign in once with `codex mcp login codeweir`, which opens the
+browser. If they already did, the sign-in may have ended: they run the same
+command again.
 
 ## Rules that always apply
 
