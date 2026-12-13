@@ -39,6 +39,10 @@ the built-in Git extension, which is on by default.
    already, check that the page shows the same code as VS Code, and press
    **Allow**.
 
+![Sign in: the Tasks view offers Sign in, and VS Code asks for your company's name](https://raw.githubusercontent.com/Codeweir/codeweir-ide/main/vscode/images/4-sign-in.png)
+
+![Allow in the browser: your console shows the code VS Code shows, and what the editor will be able to do](https://raw.githubusercontent.com/Codeweir/codeweir-ide/main/vscode/images/5-approve-in-browser.png)
+
 That is all: the Tasks view fills, and VS Code's chat gets the Codeweir MCP
 server. Sign In needs a Codeweir console of version 1.94 or later.
 
@@ -76,8 +80,6 @@ console's **Users** page (tick "Create tasks and attach drafts" for
   address first if none is set.
 - Or, with neither the address nor a token set, the extension uses
   `CODEWEIR_MCP_URL` and `CODEWEIR_MCP_TOKEN` from the environment.
-
-![The address setting, the token prompt and a successful Test Connection](https://raw.githubusercontent.com/Codeweir/codeweir-ide/main/vscode/images/4-connect.png)
 
 ## The Codeweir views
 

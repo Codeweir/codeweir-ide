@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- The listing shows Sign In: two new screenshots, the company name in VS Code
+  and Allow in the browser. The token screenshot is gone; Set Token… stays,
+  for CI.
+
 ## 0.2.0
 
 Sign in to Codeweir from VS Code: no token to copy.

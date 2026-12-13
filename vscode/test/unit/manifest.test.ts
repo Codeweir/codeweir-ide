@@ -7,7 +7,7 @@ import { test } from 'node:test';
 const root = path.join(__dirname, '../../..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
-test('identity: Codeweir.codeweir 0.2.0, Apache-2.0, the PNG icon, AI/Chat/Other', () => {
+test('identity: Codeweir.codeweir 0.2.1, Apache-2.0, the PNG icon, AI/Chat/Other', () => {
   // The publisher is spelt as both registries hold it: the Marketplace's
   // publisher id and the Open VSX namespace are "Codeweir", and Open VSX
   // compares the case exactly. VS Code compares extension ids without case,
@@ -15,7 +15,7 @@ test('identity: Codeweir.codeweir 0.2.0, Apache-2.0, the PNG icon, AI/Chat/Other
   assert.equal(pkg.publisher, 'Codeweir');
   assert.equal(`${pkg.publisher}.${pkg.name}`.toLowerCase(), 'codeweir.codeweir');
   assert.equal(pkg.displayName, 'Codeweir');
-  assert.equal(pkg.version, '0.2.0');
+  assert.equal(pkg.version, '0.2.1');
   const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[''].version, pkg.version);
